@@ -51,7 +51,8 @@ export const SALES = [{"g":"puyallup","area":"Puyallup","city":"Puyallup","type"
   {"g":"king","area":"Renton/Benson Hill","city":"Renton","type":"House","beds":4,"baths":2.5,"sqft":1790,"price":442500}];
 
 // Seller stats come from the sales listed by Unique Lifestyle Realty in that search.
-export const STATS = {"count": 49, "volume": 24066376, "cities": 12, "sellerRatio": 101.8, "sellerDom": 17, "sellerCount": 11};
+// count includes a 50th closing (Nov 2026) not yet added to SALES above; add it when its details are in.
+export const STATS = {"count": 50, "volume": 24066376, "cities": 12, "sellerRatio": 101.8, "sellerDom": 17, "sellerCount": 11};
 
 export const AREA_GROUPS = {
   tacoma:   { name: "Tacoma", blurb: "Tacoma, Lakewood, University Place & Parkland", href: "/areas/tacoma" },

@@ -161,7 +161,7 @@ function renderEmail(issue, settings, to) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0b0b0b"><tr><td style="padding:28px">
       ${para(issue.closing || 'See one you like, or want me to watch for something specific? Just reply to this email. I read every one.', `font:italic 400 18px/1.5 ${serif};color:#f6f1e7`)}
       <div style="font:600 14px/1.4 ${sans};color:#c9a45c">Devin Brown</div>
-      <div style="font:400 13px/1.5 ${sans};color:#8e8e93">REALTOR&reg; &nbsp;·&nbsp; From Start 2 Keys</div>
+      <div style="font:400 13px/1.5 ${sans};color:#8e8e93">Real Estate Agent &nbsp;·&nbsp; From Start 2 Keys</div>
     </td></tr></table>
   </td></tr>
   <tr><td style="padding:0 32px 32px;font:400 11px/1.6 ${sans};color:#8a8a8a;text-align:center">

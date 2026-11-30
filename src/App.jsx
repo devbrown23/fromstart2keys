@@ -121,7 +121,7 @@ const navLinks = [
 
 // Real Google reviews (copied word for word from Devin Brown Realtor on Google Maps). Newest first.
 const GOOGLE_PROFILE = "https://www.google.com/maps/place/?q=place_id:ChIJI5ggH7tSg24RD84w_uvprHY";
-const GOOGLE_REVIEW_COUNT = 14;
+const GOOGLE_REVIEW_COUNT = 15;
 const GOOGLE_REVIEWS = [
   { name: "Sareaya Wade", when: "October 2026", tag: "First-time buyers",
     text: "Seriously. Devin is an amazing realtor that’s knowledgeable, patient, and exceptional at his work. It was my husbands and I first time buying a house and I’m grateful to say Devin took ALL of the burden off our shoulders. He’s constantly doing work behind the scenes. Very communicative and authentically wants the best for your family. We can’t thank Devin enough!!" },

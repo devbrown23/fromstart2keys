@@ -88,7 +88,7 @@ input:focus,select:focus{border-color:var(--accent);outline:none}
 <div class="wrap">
   <div class="top">
     <a class="brand" href="/">From Start 2 Keys</a>
-    <span class="muted" id="topAgent">Devin Brown · REALTOR®</span>
+    <span class="muted" id="topAgent">Devin Brown · Real Estate Agent</span>
   </div>
 
   <div id="loading" class="skeleton">
@@ -131,7 +131,7 @@ input:focus,select:focus{border-color:var(--accent);outline:none}
       <div class="agent" style="margin-top:24px">
         <div class="av" id="initials">DB</div>
         <div>
-          <strong id="agentName">Devin Brown</strong> <span class="muted">· REALTOR®</span><br>
+          <strong id="agentName">Devin Brown</strong> <span class="muted">· Real Estate Agent</span><br>
           <span class="muted" id="agentFirm">Unique Lifestyle Realty</span><br>
           <span id="phoneWrap" hidden>Call or text <a class="phone" id="phone" href="#"></a></span>
         </div>
@@ -201,7 +201,7 @@ async function load(){
   const hl=(deal.highlights||"").split(/\n+/).map(s=>s.replace(/^[\s•\-✅*]+/,"").trim()).filter(Boolean);
   $("highlights").innerHTML="";hl.forEach(h=>{const li=document.createElement("li");li.textContent=h;$("highlights").append(li)});
   $("hlWrap").hidden=false;
-  if(deal.agentName){setText("agentName",deal.agentName);setText("topAgent",deal.agentName+" · REALTOR®");$("initials").textContent=deal.agentName.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}
+  if(deal.agentName){setText("agentName",deal.agentName);setText("topAgent",deal.agentName+" · Real Estate Agent");$("initials").textContent=deal.agentName.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}
   if(deal.agentFirm)setText("agentFirm",deal.agentFirm);
   if(deal.agentPhone){$("phoneWrap").hidden=false;setText("phone",deal.agentPhone);$("phone").href="tel:"+digits(deal.agentPhone)}
   $("seeAll").href="/api/deal?go=1&src="+encodeURIComponent(src||"direct")+me;
