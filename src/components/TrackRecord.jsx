@@ -34,10 +34,10 @@ export function AboutDevin() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-500/90">Meet Devin</p>
           <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">
-            Veteran. REALTOR®. <span className="italic text-gold-500">Your guide</span> from start to keys.
+            Veteran. Real estate agent. <span className="italic text-gold-500">Your guide</span> from start to keys.
           </h2>
           <p className="mt-6 text-slate-300">
-            I'm Devin Brown, a military veteran and REALTOR® with Unique Lifestyle Realty. In 7 years I've helped 50+
+            I'm Devin Brown, a military veteran and real estate agent with Unique Lifestyle Realty. In 7 years I've helped 50+
             families with their moves, closing {STATS.count} sales worth {millions(STATS.volume)} across {STATS.cities} Washington
             cities, plus referrals to trusted agents across the country.
           </p>

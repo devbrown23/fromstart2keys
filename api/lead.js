@@ -59,7 +59,7 @@ function homeownerEmail(lead, full) {
 <p style="margin:0 0 14px">I'm pulling recent sales near <strong>${esc(lead.address)}${lead.city ? `, ${esc(lead.city)}` : ''}</strong> and will send your ${full ? 'full comparative market analysis' : 'estimate'} within 24 hours.</p>
 <p style="margin:0 0 14px">Online estimates can miss by tens of thousands because they can't see your upgrades or condition. ${full ? 'Thanks for the extra detail, it makes a real difference.' : "If you've updated anything (kitchen, roof, floors), just reply and tell me. It'll make your number more accurate."}</p>
 <p style="margin:0 0 22px">Questions before then? Call or text me at <a href="tel:8036581509" style="color:#111">(803) 658-1509</a>.</p>
-<div style="font:600 14px/1.4 ${sans};color:#a8823a">Devin Brown</div><div style="font:400 13px/1.5 ${sans};color:#8a8a8a">REALTOR® · Unique Lifestyle Realty</div>
+<div style="font:600 14px/1.4 ${sans};color:#a8823a">Devin Brown</div><div style="font:400 13px/1.5 ${sans};color:#8a8a8a">Real Estate Agent · Unique Lifestyle Realty</div>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
