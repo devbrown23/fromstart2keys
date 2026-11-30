@@ -97,18 +97,18 @@ export function PastSales({ limit, id = "sold" }) {
         <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-500/90">Track record</p>
-            <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">{limit ? "Recent sales" : `${STATS.count} homes sold`}</h2>
+            <h2 className="font-display mt-3 text-4xl text-white sm:text-5xl">{limit ? "Recent sales" : `${SALES.length} homes sold`}</h2>
             <p className="mt-2 text-sm text-slate-400">{millions(STATS.volume)} in closed sales as a listing or buyer's broker. Newest first.</p>
           </div>
           {limit && (
             <a href="#sold" className="w-fit border border-gold-500 px-5 py-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-500 hover:bg-gold-500 hover:text-black">
-              See all {STATS.count}
+              See all {SALES.length}
             </a>
           )}
         </header>
         {!limit && (
           <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter by area">
-            {[["all", `All ${STATS.count}`], ...Object.entries(AREA_GROUPS).map(([k, a]) => [k, `${a.name} ${counts[k]}`])].map(([k, label]) => (
+            {[["all", `All ${SALES.length}`], ...Object.entries(AREA_GROUPS).map(([k, a]) => [k, `${a.name} ${counts[k]}`])].map(([k, label]) => (
               <button
                 key={k}
                 type="button"
