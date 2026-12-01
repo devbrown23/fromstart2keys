@@ -159,6 +159,14 @@
     {
       "source": "/signature",
       "destination": "/signature.html"
+    },
+    {
+      "source": "/review",
+      "destination": "/review.html"
+    },
+    {
+      "source": "/reviews",
+      "destination": "/review.html"
     }
   ]
 }
