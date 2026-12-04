@@ -8,6 +8,7 @@
 import reelHandler from './_reel.js';
 import sigPhotoHandler from './_sigphoto.js'; // /api/sig-photo, same reason
 import cardHandler from './_card.js'; // /api/card and /go/<link>, same reason
+import crewHandler from './_crew.js'; // /api/crew/<bot>: Nami, Robin, Jinbe, Brook and the Crew drafts, same reason
 
 const ALLOWED_ORIGINS = [
   'https://devbrown23.github.io',
@@ -67,6 +68,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.tool === 'sigphoto') return sigPhotoHandler(req, res); // before CORS: the photo is public
   if (req.query && req.query.tool === 'reel') return reelHandler(req, res);
   if (req.query && req.query.tool === 'card') return cardHandler(req, res); // signature + /card tracking, has its own CORS
+  if (req.query && req.query.tool === 'crew') return crewHandler(req, res); // the bots, each with its own access rules
   setCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') {

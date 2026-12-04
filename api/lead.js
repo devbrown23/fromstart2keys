@@ -7,9 +7,12 @@
 //   - keep a backup copy in the site database (leads:log), so a lead is never lost if Follow Up Boss is down
 //   - when RESEND_API_KEY + LETTER_FROM are set: email Devin an alert and email the homeowner a confirmation
 //
+// Every lead also gets Sanji's drafted first text + email (api/_crew.js), in the alert email and in Command Center → Crew.
+//
 // Env vars: FUB_API_KEY; optional LEAD_ALERT_EMAIL (where alerts go), RESEND_API_KEY, LETTER_FROM, Upstash Redis vars.
 
 import { lookupAddress } from './property.js';
+import { draftFirstReply } from './_crew.js'; // Sanji: drafts the first text + email for every lead
 
 const s = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,7 +85,7 @@ export default async function handler(req, res) {
     const utm = b.utm && typeof b.utm === 'object' ? b.utm : {};
     const extraTags = Array.isArray(b.extraTags) ? b.extraTags : [];
     // A few pages ask for their own Follow Up Boss source, so Lead Flow and Smart Lists can tell them apart.
-    const leadSource = ['Email Signature', 'Digital Card'].includes(b.leadSource) ? b.leadSource : 'FromStart2Keys.com';
+    const leadSource = ['Email Signature', 'Digital Card', 'Website Chat'].includes(b.leadSource) ? b.leadSource : 'FromStart2Keys.com';
 
     if (!lead.email && !lead.phone) return res.status(400).json({ ok: false, error: 'Please add your email or phone.' });
 
@@ -159,6 +162,21 @@ export default async function handler(req, res) {
       if (!r.ok) { fubError = `FUB ${r.status}: ${(await r.text().catch(() => '')).slice(0, 300)}`; console.error(fubError); }
     }
 
+    // Sanji drafts the first reply while the emails go out (capped so the form never waits long).
+    const sanji = await withTimeout(draftFirstReply({ ...record, source: leadSource }), 7000);
+
+    if (!isCma) {
+      const to = await alertTo();
+      const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ') || lead.email || lead.phone;
+      if (to) await sendEmail({
+        to: [to], reply_to: lead.email || undefined,
+        subject: `🔥 New lead: ${name}${sanji?.heat ? ` (${sanji.heat})` : ''} · ${leadSource}`,
+        text: `${name}\n${lead.phone ? `Phone: ${lead.phone}\n` : ''}${lead.email ? `Email: ${lead.email}\n` : ''}\n${message}\n\n` +
+          (sanji ? `SANJI'S DRAFT TEXT (copy, tweak, send):\n${sanji.text}\n\nDRAFT EMAIL: ${sanji.subject || ''}\n${sanji.emailBody || ''}\n\nAlso waiting in Command Center → Crew.\n\n` : '') +
+          (fubOk ? 'In Follow Up Boss.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`),
+      }).catch((e) => console.error('lead alert error', e));
+    }
+
     if (isCma) {
       const to = await alertTo();
       const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ') || lead.email || lead.phone;
@@ -166,7 +184,7 @@ export default async function handler(req, res) {
         to && sendEmail({
           to: [to], reply_to: lead.email || undefined,
           subject: `🏠 New ${full ? 'FULL' : 'quick'} CMA: ${lead.address}${lead.city ? `, ${lead.city}` : ''} (${lead.timeline || 'no timeline'})`,
-          text: `${name}\n${lead.phone ? `Phone: ${lead.phone}\n` : ''}${lead.email ? `Email: ${lead.email}\n` : ''}\n${message}\n\n${fubOk ? 'In Follow Up Boss as a Seller Inquiry.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`}`,
+          text: `${name}\n${lead.phone ? `Phone: ${lead.phone}\n` : ''}${lead.email ? `Email: ${lead.email}\n` : ''}\n${message}\n\n${sanji ? `SANJI'S DRAFT TEXT:\n${sanji.text}\n\n` : ''}${fubOk ? 'In Follow Up Boss as a Seller Inquiry.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`}`,
         }),
         lead.email && sendEmail({
           to: [lead.email], reply_to: to || undefined,

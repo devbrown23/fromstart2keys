@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/crew/:bot",
+      "destination": "/api/spar?tool=crew&bot=:bot"
+    },
+    {
+      "source": "/pulse",
+      "destination": "/tools/market-pulse.html"
+    },
+    {
       "source": "/api/reel",
       "destination": "/api/spar?tool=reel"
     },
@@ -167,6 +175,12 @@
     {
       "source": "/reviews",
       "destination": "/review.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/crew/jinbe",
+      "schedule": "30 15 * * *"
     }
   ]
 }
