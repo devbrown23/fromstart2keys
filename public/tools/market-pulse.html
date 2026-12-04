@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Market Pulse · Shanks · FS2K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+  :root { --gold:#c9a45c; --ink:#0b0b0b; --cream:#f6f1e7; --line:rgba(201,164,92,.3); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ink); color:#ddd; font:400 15px/1.5 Figtree,-apple-system,Helvetica,Arial,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 80px; }
+  h1 { font:400 34px/1.1 'Bodoni Moda',Georgia,serif; color:var(--cream); margin:0 0 4px; }
+  h1 i { color:var(--gold); }
+  .sub { color:#8a8a8a; margin:0 0 20px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:end; padding:14px; border:1px solid var(--line); border-radius:14px; margin-bottom:18px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:#999; }
+  input, textarea { background:#141414; border:1px solid #2a2a2a; border-radius:10px; color:#fff; padding:10px 12px; font:15px Figtree,sans-serif; }
+  input:focus, textarea:focus { outline:none; border-color:var(--gold); }
+  button { background:#141414; color:var(--cream); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font:700 14px Figtree,sans-serif; cursor:pointer; }
+  button.gold { background:var(--gold); color:var(--ink); border-color:var(--gold); }
+  button:disabled { opacity:.5; }
+  #status { color:var(--gold); min-height:22px; margin:6px 0 14px; }
+  .slides { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+  .slide { border:1px solid #222; border-radius:12px; padding:10px; background:#101010; }
+  .slide canvas { width:100%; height:auto; display:block; border-radius:6px; }
+  .slide details { margin-top:8px; font-size:13px; }
+  .slide details input, .slide details textarea { width:100%; margin-top:4px; font-size:13px; padding:7px 9px; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .row button { flex:1; font-size:13px; padding:8px; }
+  #caption { width:100%; min-height:220px; margin-top:6px; }
+  .note { font-size:12px; color:#777; }
+  .facts { white-space:pre-wrap; font-size:12px; color:#999; background:#101010; border:1px solid #222; border-radius:10px; padding:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Market <i>Pulse</i></h1>
+  <p class="sub">👑 Shanks builds this week's carousel from verified numbers. Every number shows its source and period.</p>
+
+  <div class="bar">
+    <label>Passcode <input id="pass" type="password" autocomplete="current-password" size="10"></label>
+    <label>Today's MND 30-yr rate (optional) <input id="mnd" inputmode="decimal" placeholder="e.g. 6.12" size="8"></label>
+    <label>MND date <input id="mndDate" type="date"></label>
+    <label>Focus <input id="focus" placeholder="buyers and sellers" size="16"></label>
+    <button class="gold" id="build">Build this week</button>
+    <button id="last">Load last one</button>
+  </div>
+  <p class="note">Mortgage News Daily: open mortgagenewsdaily.com, read their 30-year fixed daily index, type it above. Shanks credits them on the slide. Freddie Mac and Realtor.com numbers are pulled automatically from FRED.</p>
+  <div id="status"></div>
+
+  <div class="slides" id="slides"></div>
+
+  <div id="after" hidden>
+    <div class="row" style="max-width:520px"><button class="gold" id="saveAll">Save all slides</button><button id="copy">Copy caption</button></div>
+    <label style="margin-top:14px">Caption <textarea id="caption"></textarea></label>
+    <details style="margin-top:10px"><summary class="note">Verified facts Shanks was given</summary><div class="facts" id="facts"></div></details>
+  </div>
+</main>
+
+<script>
+(function () {
+  const W = 1080, H = 1350;
+  const PASS_KEY = 'fs2k-crew-pass';
+  const $ = (id) => document.getElementById(id);
+  let pulse = null;
+
+  try { $('pass').value = localStorage.getItem(PASS_KEY) || ''; } catch (e) {}
+  $('mndDate').value = new Date().toLocaleDateString('en-CA');
+
+  const status = (t) => { $('status').textContent = t || ''; };
+  const headers = () => {
+    const p = $('pass').value.trim();
+    try { localStorage.setItem(PASS_KEY, p); } catch (e) {}
+    return { 'Content-Type': 'application/json', 'X-CRM-Passcode': p };
+  };
+
+  // Word-wrap text into lines that fit maxW; returns the lines.
+  function wrap(ctx, text, maxW) {
+    const words = String(text || '').split(/\s+/).filter(Boolean), lines = [];
+    let line = '';
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  // Shrinks the font until the text fits in maxLines.
+  function fit(ctx, text, maxW, maxLines, size, family, weight) {
+    for (let s = size; s >= 28; s -= 4) {
+      ctx.font = `${weight || 400} ${s}px ${family}`;
+      const lines = wrap(ctx, text, maxW);
+      if (lines.length <= maxLines) return { lines, size: s };
+    }
+    ctx.font = `${weight || 400} 28px ${family}`;
+    return { lines: wrap(ctx, text, maxW).slice(0, maxLines), size: 28 };
+  }
+
+  function draw(canvas, sl, i, n) {
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const SERIF = "'Bodoni Moda', Didot, Georgia, serif", SANS = 'Figtree, Helvetica, Arial, sans-serif';
+    const gold = '#c9a45c', cream = '#f6f1e7', grey = '#9a9a9a';
+    ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W * 0.85, 120, 10, W * 0.85, 120, 700);
+    g.addColorStop(0, 'rgba(201,164,92,0.16)'); g.addColorStop(1, 'rgba(201,164,92,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(201,164,92,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(40, 40, W - 80, H - 80);
+
+    const X = 96, MAXW = W - 192;
+    ctx.textBaseline = 'alphabetic';
+    // top row
+    ctx.fillStyle = gold; ctx.font = `700 26px ${SANS}`;
+    ctx.fillText('MARKET PULSE', X, 128);
+    ctx.textAlign = 'right'; ctx.fillStyle = grey; ctx.font = `600 26px ${SANS}`;
+    ctx.fillText(`${i + 1} / ${n}`, W - X, 128); ctx.textAlign = 'left';
+
+    let y = i === 0 ? 300 : 240;
+    if (sl.kicker) { ctx.fillStyle = gold; ctx.font = `800 34px ${SANS}`; ctx.fillText(sl.kicker.toUpperCase(), X, y); y += 40; }
+    // headline
+    const hl = fit(ctx, sl.headline, MAXW, i === 0 ? 4 : 3, i === 0 ? 112 : 84, SERIF, 400);
+    ctx.fillStyle = cream; ctx.font = `400 ${hl.size}px ${SERIF}`;
+    for (const l of hl.lines) { y += hl.size * 1.08; ctx.fillText(l, X, y); }
+    y += 40;
+    // big number
+    if (sl.big) {
+      const bg = fit(ctx, sl.big, MAXW, 1, 230, SERIF, 600);
+      ctx.fillStyle = gold; ctx.font = `600 ${bg.size}px ${SERIF}`;
+      y += bg.size * 0.92; ctx.fillText(bg.lines[0], X, y);
+      if (sl.bigLabel) { y += 70; ctx.fillStyle = grey; ctx.font = `600 34px ${SANS}`; ctx.fillText(sl.bigLabel, X, y); }
+      y += 40;
+    }
+    // lines
+    ctx.font = `400 38px ${SANS}`;
+    for (const line of sl.lines || []) {
+      const ls = wrap(ctx, line, MAXW - 40);
+      for (let k = 0; k < ls.length && y < H - 300; k++) {
+        y += 54;
+        if (k === 0) { ctx.fillStyle = gold; ctx.fillRect(X, y - 14, 14, 14); }
+        ctx.fillStyle = '#e6e0d4'; ctx.fillText(ls[k], X + 36, y);
+      }
+      y += 10;
+    }
+    // source
+    if (sl.source) {
+      ctx.fillStyle = grey; ctx.font = `400 24px ${SANS}`;
+      const src = wrap(ctx, 'Source: ' + sl.source, MAXW).slice(0, 2);
+      src.forEach((l, k) => ctx.fillText(l, X, H - 230 + k * 32));
+    }
+    // footer
+    ctx.strokeStyle = 'rgba(201,164,92,0.35)'; ctx.beginPath(); ctx.moveTo(X, H - 160); ctx.lineTo(W - X, H - 160); ctx.stroke();
+    ctx.fillStyle = cream; ctx.font = `400 40px ${SERIF}`; ctx.fillText('From Start ', X, H - 96);
+    const w1 = ctx.measureText('From Start ').width;
+    ctx.fillStyle = gold; ctx.font = `italic 400 40px ${SERIF}`; ctx.fillText('2', X + w1, H - 96);
+    const w2 = ctx.measureText('2').width;
+    ctx.fillStyle = cream; ctx.font = `400 40px ${SERIF}`; ctx.fillText(' Keys', X + w1 + w2, H - 96);
+    ctx.fillStyle = grey; ctx.font = `400 22px ${SANS}`;
+    ctx.fillText('Devin Brown · Real Estate Agent · Unique Lifestyle Realty', X, H - 62);
+    ctx.textAlign = 'right'; ctx.fillStyle = gold; ctx.font = `700 26px ${SANS}`;
+    ctx.fillText('@devinmyagent', W - X, H - 96); ctx.textAlign = 'left';
+  }
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function render() {
+    try { await Promise.all([document.fonts.load("400 80px 'Bodoni Moda'"), document.fonts.load("600 80px 'Bodoni Moda'"), document.fonts.load("italic 400 40px 'Bodoni Moda'"), document.fonts.load('700 30px Figtree'), document.fonts.load('400 30px Figtree')]); } catch (e) {}
+    const box = $('slides');
+    box.innerHTML = '';
+    pulse.slides.forEach((sl, i) => {
+      const wrapEl = document.createElement('div');
+      wrapEl.className = 'slide';
+      wrapEl.innerHTML = `<canvas></canvas>
+        <details><summary>Edit slide ${i + 1}</summary>
+          <input data-k="kicker" value="${esc(sl.kicker)}" placeholder="Kicker">
+          <input data-k="headline" value="${esc(sl.headline)}" placeholder="Headline">
+          <input data-k="big" value="${esc(sl.big)}" placeholder="Big number">
+          <input data-k="bigLabel" value="${esc(sl.bigLabel)}" placeholder="Big number label">
+          <textarea data-k="lines" rows="3" placeholder="One line per row">${esc((sl.lines || []).join('\n'))}</textarea>
+          <input data-k="source" value="${esc(sl.source)}" placeholder="Source">
+        </details>
+        <div class="row"><button data-save>Save PNG</button></div>`;
+      const canvas = wrapEl.querySelector('canvas');
+      draw(canvas, sl, i, pulse.slides.length);
+      wrapEl.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => {
+        sl[el.dataset.k] = el.dataset.k === 'lines' ? el.value.split('\n').filter((x) => x.trim()) : el.value;
+        draw(canvas, sl, i, pulse.slides.length);
+      }));
+      wrapEl.querySelector('[data-save]').onclick = () => saveOne(canvas, i);
+      box.appendChild(wrapEl);
+    });
+    $('caption').value = [pulse.caption, pulse.hashtags].filter(Boolean).join('\n\n');
+    $('facts').textContent = pulse.facts || '';
+    $('after').hidden = false;
+  }
+
+  const blobOf = (canvas) => new Promise((r) => canvas.toBlob(r, 'image/png'));
+  const fileName = (i) => `market-pulse-${(pulse.week || 'week')}-${i + 1}.png`;
+  async function saveOne(canvas, i) {
+    const blob = await blobOf(canvas);
+    const file = new File([blob], fileName(i), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  $('saveAll').onclick = async () => {
+    const canvases = [...document.querySelectorAll('.slide canvas')];
+    const files = await Promise.all(canvases.map(async (c, i) => new File([await blobOf(c)], fileName(i), { type: 'image/png' })));
+    if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    for (let i = 0; i < files.length; i++) { const a = document.createElement('a'); a.href = URL.createObjectURL(files[i]); a.download = files[i].name; a.click(); await new Promise((r) => setTimeout(r, 300)); }
+  };
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('caption').value); status('Caption copied.'); } catch (e) { $('caption').select(); } };
+
+  async function call(method) {
+    const opts = { method, headers: headers() };
+    if (method === 'POST') opts.body = JSON.stringify({ mndRate: $('mnd').value, mndDate: $('mndDate').value, focus: $('focus').value });
+    const r = await fetch('/api/crew/shanks', opts);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || `Error ${r.status}`);
+    return j.pulse;
+  }
+  $('build').onclick = async () => {
+    $('build').disabled = true; status('👑 Shanks is pulling the numbers and writing the slides… (about 20 seconds)');
+    try { pulse = await call('POST'); await render(); status('Done. Edit any slide, then save.'); }
+    catch (e) { status(e.message); }
+    $('build').disabled = false;
+  };
+  $('last').onclick = async () => {
+    status('Loading…');
+    try { pulse = await call('GET'); if (!pulse) return status('Nothing built yet. Tap Build this week.'); await render(); status(`Built ${new Date(pulse.at).toLocaleString()}.`); }
+    catch (e) { status(e.message); }
+  };
+})();
+</script>
+</body>
+</html>
