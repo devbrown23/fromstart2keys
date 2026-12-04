@@ -6,6 +6,11 @@
   if (window.__fs2kNami) return;
   window.__fs2kNami = true;
 
+  // Only show the chat when AI is turned on for the site; with no AI key there's no bubble at all.
+  fetch('/api/crew/nami?status=1').then((r) => r.json()).then((d) => { if (d && d.on) start(); }).catch(() => {});
+
+  function start() {
+
   const API = '/api/crew/nami';
   const KEY = 'fs2k-nami-chat';
   const GREETING = "Hey! I'm the FS2K Assistant, an AI helper for Devin Brown. Ask me anything about buying, selling or investing in Washington, or the free homebuyer class. 🔑";
@@ -145,4 +150,5 @@
   $('.nami-btn').onclick = () => { root.classList.add('nami-open'); draw(); setTimeout(() => input.focus(), 50); if (window.gtag) window.gtag('event', 'chat_open'); };
   $('.nami-x').onclick = () => root.classList.remove('nami-open');
   form.onsubmit = (e) => { e.preventDefault(); const t = input.value; input.value = ''; ask(t); };
+  }
 })();

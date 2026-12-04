@@ -58,7 +58,7 @@ async function redis(command) {
 
 async function claude({ model, system, messages, max = 600 }) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
+  if (!apiKey) throw new Error('AI features are off (no ANTHROPIC_API_KEY on Vercel). Everything else on the site still works.');
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -175,6 +175,11 @@ async function namiLimit(req) {
 }
 
 async function nami(req, res) {
+  // The widget asks first, and only shows the chat bubble when AI is on (ANTHROPIC_API_KEY set).
+  if (req.method === 'GET' && req.query && req.query.status) {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.status(200).json({ ok: true, on: !!process.env.ANTHROPIC_API_KEY });
+  }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
   const b = bodyOf(req);
   if (clip(b.website, 5)) return res.status(200).json({ ok: true, reply: 'Thanks!' }); // honeypot
@@ -309,6 +314,8 @@ async function jinbe(req, res) {
   const cron = process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`;
   if (!cron && !passcodeOk(req)) return res.status(401).json({ ok: false, error: 'Not allowed' });
   const today = ptToday();
+  // No AI key: skip the daily brief quietly instead of failing every morning.
+  if (!process.env.ANTHROPIC_API_KEY && !req.query.latest) return res.status(200).json({ ok: false, off: true, error: 'AI features are off (no ANTHROPIC_API_KEY on Vercel).' });
   if (req.query.latest) {
     const last = await redis(['GET', BRIEF_KEY]).catch(() => null);
     return res.status(200).json({ ok: true, brief: last ? JSON.parse(last) : null });
