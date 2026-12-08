@@ -25,6 +25,7 @@ const BUYER = {
   'VA loans': 'Buyers · VA loans',
   'Seller credits': 'Buyers · Seller credits',
   'Homebuyer education': 'Buyers · Homebuyer education',
+  'Neighborhood spotlight': 'Local · Neighborhoods',
 };
 const LANE_MODULE = { ...WEEKLY, ...BUYER };
 const MODULES = [...CLASS_MODULES, ...Object.values(LANE_MODULE)];
@@ -38,6 +39,7 @@ const LANE_BRIEF = {
 };
 
 const BUYER_BRIEF = {
+  'Neighborhood spotlight': 'A hyperlocal spotlight on one Tacoma-area or South Sound neighborhood or city (for example Spanaway, Puyallup, Lakewood, North Tacoma, Parkland): what daily life is like there, using places and things to do (parks, trails, coffee shops, restaurants, schools by name only, commute to JBLM or I-5, events), and what kinds of homes are there. Fair housing: describe the place and the homes, never the people who live there or who it is "good for" (no talk of safety, crime, demographics, or "family-friendly" neighborhoods). No prices or stats unless Devin gives them. Film-friendly: he shoots on location.',
   'Buying strategy': 'Practical buying strategy for first-time and move-up buyers in Tacoma and Seattle: getting pre-approved the right way, how to write a strong offer without overpaying, inspections and contingencies, negotiating repairs, when to walk away, rent versus buy. One tactic per reel, explained with a quick example.',
   'VA loans': 'VA home loans for veterans, active-duty service members and eligible surviving spouses near JBLM: $0 down for eligible buyers, no monthly mortgage insurance, the funding fee and who is exempt, entitlement and the Certificate of Eligibility, using VA on a 2 to 4 unit home you live in, the VA appraisal. General rules only; tell viewers to confirm eligibility with a VA-approved lender. Never state a current rate.',
   'Seller credits': 'Seller credits (seller concessions): how a buyer can ask the seller to pay closing costs or buy down the interest rate, temporary buydowns (like a 2-1) versus a permanent buydown, why a credit can beat a price cut, and that loan programs cap how much a seller can contribute (the cap depends on the loan type and down payment). Use clearly labeled example numbers. Mention that his Deal of the Week often has a seller credit.',

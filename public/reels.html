@@ -214,7 +214,7 @@ textarea{background:var(--ink);border:1px solid var(--line);border-radius:8px;pa
 <section class="panel" aria-labelledby="planH">
   <div><div class="eyebrow">One reel a day</div><h2 id="planH">This week's plan</h2></div>
   <div class="plan" id="plan"></div>
-  <p class="fine">Tap a day to set up that reel. Touring a broker's open? Pick <b>Broker's open / home tour</b> in Lane any day. A day turns green once a reel for it is written this week.</p>
+  <p class="fine">Tap a day to set up that reel. Reels Monday to Friday for reach, Thursday and Saturday carousels for saves, and 2–3 Stories every day. Seller credits and broker's opens fit in any day: pick them in Lane. A day turns green once a reel for it is written this week.</p>
 </section>
 
 <section class="panel" aria-labelledby="genH">
@@ -244,6 +244,9 @@ textarea{background:var(--ink);border:1px solid var(--line);border-radius:8px;pa
           <option>VA loans</option>
           <option>Seller credits</option>
           <option>Homebuyer education</option>
+        </optgroup>
+        <optgroup label="Local">
+          <option>Neighborhood spotlight</option>
         </optgroup>
       </select>
     </label>
@@ -390,7 +393,7 @@ textarea{background:var(--ink);border:1px solid var(--line);border-radius:8px;pa
 <script>
 (function(){
 "use strict";
-var WEEKLY_MODS=["Weekly · Market update","Weekly · Broker's open","Weekly · Deal of the Week","Buyers · Strategy","Buyers · VA loans","Buyers · Seller credits","Buyers · Homebuyer education"];
+var WEEKLY_MODS=["Local · Neighborhoods","Weekly · Market update","Weekly · Broker's open","Weekly · Deal of the Week","Buyers · Strategy","Buyers · VA loans","Buyers · Seller credits","Buyers · Homebuyer education"];
 var MODULES=["House hacking / beginner investor","1 · Getting your first property","2 · Running the numbers","3 · Financing and scaling","4 · Taxes and exits"];
 var BUILTIN=[
 {id:"b1",title:"Your first rental is your own house",module:MODULES[0],length:"45 sec",format:"Walk and talk",
@@ -592,6 +595,7 @@ var LANE_UI={
   "Buying strategy":{topic:"e.g. How to win without waiving inspection",notes:"Optional: a situation you saw this week, a client question, a tactic you want to teach.",hint:"Teaching reel: any dollar amounts are clearly labeled examples."},
   "VA loans":{topic:"e.g. Using your VA loan on a duplex near JBLM",notes:"Optional: a real question a veteran asked you.",hint:"General VA rules only, with a nudge to confirm eligibility with a VA-approved lender. No current rates."},
   "Seller credits":{topic:"e.g. Why a $10K credit can beat a $10K price cut",notes:"Optional: a credit from one of your deals (no addresses), or this week's Deal of the Week credit.",hint:"Example numbers are labeled as examples. Loan programs cap seller contributions, and the script says so."},
+  "Neighborhood spotlight":{topic:"e.g. A Saturday in Spanaway: lakes, trails and 15 minutes to JBLM",notes:"Optional: the spots you'll film (park, coffee shop, trail), the commute, and the home styles you see there.",hint:"Fair housing: the script talks about places and homes, never who lives there or who it's \"good for.\""},
   "Homebuyer education":{topic:"e.g. What happens after your offer is accepted",notes:"Optional: what your last class asked about most.",hint:"Ends by inviting people to your free homebuyer class."},
   "Broker's open / home tour":{topic:"e.g. 4-bed craftsman in North Tacoma",notes:"Address, price, beds/baths, listing brokerage, and what stood out: the kitchen, the yard, the view, the street.",hint:"The script names the listing brokerage on screen at the end (Washington ad rule). Ask the listing agent before you post video of their listing."},
   "Deal of the Week":{topic:"Leave blank: it uses this week's deal",notes:"Anything extra to mention. Your current Deal of the Week from fromstart2keys.com/deal is pulled in automatically.",hint:"Update the deal at fromstart2keys.com/deal/edit first, then write the reel."}
@@ -622,13 +626,13 @@ $("statsBtn").addEventListener("click",function(){
 
 /* ---------- this week's plan ---------- */
 var PLAN=[ // index = day of the week, Sunday first
-  {show:"Homebuyer education",lane:"Homebuyer education",mod:"Buyers · Homebuyer education"},
+  {show:"Reviews + class",lane:"Homebuyer education",mod:"Buyers · Homebuyer education"},
   {show:"Trending Local Market",lane:"Trending Local Market (Seattle & Tacoma)",mod:"Weekly · Market update"},
   {show:"Buying strategy",lane:"Buying strategy",mod:"Buyers · Strategy"},
   {show:"House hacking / investing",lane:"Real estate investing",mod:"House hacking / beginner investor"},
   {show:"Deal of the Week",lane:"Deal of the Week",mod:"Weekly · Deal of the Week"},
   {show:"VA loans",lane:"VA loans",mod:"Buyers · VA loans"},
-  {show:"Seller credits",lane:"Seller credits",mod:"Buyers · Seller credits"}
+  {show:"Neighborhood spotlight",lane:"Neighborhood spotlight",mod:"Local · Neighborhoods"}
 ];
 var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
@@ -667,7 +671,7 @@ $("genForm").addEventListener("submit",function(e){
 });
 
 /* ---------- free path: copy the prompt, paste it into the Claude app, paste the reply back ---------- */
-var LANE_MOD={"Trending Local Market (Seattle & Tacoma)":"Weekly · Market update","Broker's open / home tour":"Weekly · Broker's open","Deal of the Week":"Weekly · Deal of the Week",
+var LANE_MOD={"Neighborhood spotlight":"Local · Neighborhoods","Trending Local Market (Seattle & Tacoma)":"Weekly · Market update","Broker's open / home tour":"Weekly · Broker's open","Deal of the Week":"Weekly · Deal of the Week",
   "Buying strategy":"Buyers · Strategy","VA loans":"Buyers · VA loans","Seller credits":"Buyers · Seller credits","Homebuyer education":"Buyers · Homebuyer education"};
 var promptFor=null; // lane, module and length the last copied prompt was for
 function formPayload(){var mod=$("mod").value;return{topic:$("topic").value.trim(),lane:$("lane").value,secs:+$("len").value,format:$("fmt").value,
