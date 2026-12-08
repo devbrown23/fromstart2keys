@@ -1194,8 +1194,22 @@ async function saveFile(name,blob){
   if(dl){try{await dl.save({filename:name,data:blob})}catch(e){}return}
   const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
-function save(url,i){saveFile(fname(i),toBlob(url))}
+function save(url,i){const b=toBlob(url);if(!sharePhotos([{name:fname(i),blob:b}]))saveFile(fname(i),b)}
+/* On a phone, open the share sheet so "Save Images" puts the slides straight into Photos (no zip).
+   Must run before any await so the browser still counts the tap. Returns false when the phone can't. */
+const isPhone=()=>{try{return matchMedia("(pointer:coarse)").matches&&!!navigator.canShare}catch(e){return false}};
+function sharePhotos(list){
+  if(!isPhone())return false;
+  try{
+    const files=list.map(f=>new File([f.blob],f.name,{type:f.blob.type||"image/jpeg"}));
+    if(!navigator.canShare({files}))return false;
+    navigator.share({files}).catch(()=>{});
+    return true;
+  }catch(e){return false}
+}
+function phoneLabels(){if(!isPhone())return;["dlAll","csPostDl"].forEach(id=>{const b=$(id);if(b)b.textContent="Save all to Photos"});const a=$("ckAdDl");if(a)a.textContent="Save all 3 to Photos"}
 $("dlAll").onclick=async()=>{
+  if(sharePhotos(slides.map((u,i)=>({name:fname(i+1),blob:toBlob(u)}))))return;
   if(!window.JSZip){for(let i=0;i<slides.length;i++)await saveFile(fname(i+1),toBlob(slides[i]));return}
   const z=new JSZip();slides.forEach((u,i)=>z.file(fname(i+1),u.split(",")[1],{base64:true}));
   saveFile(`${slug()}-carousel.zip`,await z.generateAsync({type:"blob"}));
@@ -2019,12 +2033,13 @@ function csRenderPosts(){
   csHitMap=[];S.forEach((sp,i)=>{const cv=document.createElement("canvas");cv.width=W0;cv.height=H0;csHits=[];csDraw(cv.getContext("2d"),sp,W0,H0,i+1,S.length);csHitMap[i]=csHits;csHits=null;
     const url=cv.toDataURL("image/jpeg",.92);csPostUrls.push(url);
     const d=document.createElement("div");d.className="slide";d.innerHTML=`<img alt="Slide ${i+1}" title="Tap to edit" style="aspect-ratio:4/5"><div class="meta"><span>Slide ${i+1}${O[i]?" · edited":""}</span><span class="acts"><button type="button" data-e>Edit</button><button type="button" data-d>Download</button></span></div>`;
-    d.querySelector("img").src=url;d.querySelector("img").onclick=()=>csEdOpen(i);d.querySelector("[data-e]").onclick=()=>csEdOpen(i);d.querySelector("[data-d]").onclick=()=>saveFile(`${t.id}-${i+1}.jpg`,toBlob(url));strip.append(d)});
+    d.querySelector("img").src=url;d.querySelector("img").onclick=()=>csEdOpen(i);d.querySelector("[data-e]").onclick=()=>csEdOpen(i);d.querySelector("[data-d]").onclick=()=>{const n=`${t.id}-${i+1}.jpg`,b=toBlob(url);if(!sharePhotos([{name:n,blob:b}]))saveFile(n,b)};strip.append(d)});
   if(!$("csEd").hidden){if(csEdI>=S.length)csEdI=S.length-1;$("csEdImg").src=csPostUrls[csEdI]||""}
   $("csPostCount").textContent=`${S.length} slides · 1080 × 1350`;
   $("csPostCap").value=csPostCaption(t,V);
 }
 $("csPostDl").onclick=async()=>{
+  if(sharePhotos(csPostUrls.map((u,i)=>({name:`${csPost.id}-${i+1}.jpg`,blob:toBlob(u)}))))return;
   if(!window.JSZip){for(let i=0;i<csPostUrls.length;i++)await saveFile(`${csPost.id}-${i+1}.jpg`,toBlob(csPostUrls[i]));return}
   const z=new JSZip();csPostUrls.forEach((u,i)=>z.file(`${csPost.id}-${i+1}.jpg`,u.split(",")[1],{base64:true}));saveFile(`${csPost.id}-carousel.zip`,await z.generateAsync({type:"blob"}));
 };
@@ -2352,7 +2367,7 @@ CTA: "It's free and it's on Zoom. Comment KEYS and I'll send you the link."`},
   $("ckAdFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{adImg=await loadImg(r.result);try{await document.fonts.load(`400 100px "Bodoni Moda"`);await document.fonts.load(`700 20px Figtree`)}catch(e){}renderAds()};r.readAsDataURL(f)};
   $("ckAdMode").onchange=renderAds;$("ckAdDates").onchange=renderAds;
   inputs.forEach(i=>i.addEventListener("input",renderAds));
-  adDl.onclick=()=>{[...adOut.querySelectorAll("canvas")].forEach((c,i)=>setTimeout(()=>c.toBlob(b=>saveFile(`fs2k-class-ad-${c.dataset.k}.jpg`,b),"image/jpeg",.92),i*400))};
+  adDl.onclick=()=>{const cs=[...adOut.querySelectorAll("canvas")];if(sharePhotos(cs.map(c=>({name:`fs2k-class-ad-${c.dataset.k}.jpg`,blob:toBlob(c.toDataURL("image/jpeg",.92))}))))return;cs.forEach((c,i)=>setTimeout(()=>c.toBlob(b=>saveFile(`fs2k-class-ad-${c.dataset.k}.jpg`,b),"image/jpeg",.92),i*400))};
 
   /* ---- post one class (tonight / tomorrow / etc.) ---- */
   let oneImg=null;const oneOut=$("ckOneOut");
@@ -2420,6 +2435,7 @@ CTA: "It's free and it's on Zoom. Comment KEYS and I'll send you the link."`},
   $("ckOneDl").onclick=()=>{[...oneOut.querySelectorAll("canvas")].forEach((c,i)=>setTimeout(()=>c.toBlob(b=>saveFile(`fs2k-class-${c.dataset.k}.jpg`,b),"image/jpeg",.92),i*400))};
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(renderOne);renderOne();
 })();
+phoneLabels();
 </script>
 
 </body>
