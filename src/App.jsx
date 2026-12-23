@@ -48,7 +48,31 @@ const HOMEBUYER_CLASSES = [
     format: "Virtual Class via Zoom",
     register: "https://www.eventbrite.com/e/2004753905899?aff=oddtdtcreator",
   },
+  {
+    id: "2027-01-05",
+    classNumber: "75494",
+    title: "January Homebuyer Class",
+    dates: "January 5 & 6, 2027",
+    days: "Tuesday & Wednesday",
+    time: "5:30 PM – 8:00 PM",
+    format: "Virtual Class via Zoom",
+    register: "", // add the Eventbrite link when it's live; until then the button texts Devin
+  },
+  {
+    id: "2027-01-19",
+    classNumber: "75496",
+    title: "January Homebuyer Class",
+    dates: "January 19 & 20, 2027",
+    days: "Tuesday & Wednesday",
+    time: "5:30 PM – 8:00 PM",
+    format: "Virtual Class via Zoom",
+    register: "",
+  },
 ];
+
+// No Eventbrite link yet? The button opens a text to Devin with the class picked.
+const textToRegister = (c) =>
+  `sms:+18036581509?&body=${encodeURIComponent(`Hi Devin! Save me a seat in the free homebuyer class on ${c.dates} (Class #${c.classNumber}). My name and email: `)}`;
 
 // Next class = first one whose second night hasn't ended yet (classes end 8 PM Pacific on night 2)
 const classOver = (c) => Date.now() > new Date(`${c.id}T20:00:00-08:00`).getTime() + 864e5;
@@ -477,14 +501,14 @@ export default function App() {
         </div>
 
         <a
-          href={homebuyerClass.register || CAL}
+          href={homebuyerClass.register || textToRegister(homebuyerClass)}
           target="_blank"
           rel="noreferrer"
           className="mt-6 inline-block rounded-lg bg-gold-500 px-5 py-3 font-semibold text-black hover:bg-gold-600"
         >
           Reserve Your Seat
         </a>
-        <p className="mt-3 text-xs text-slate-400">Register on Eventbrite and your Zoom link is sent to you.</p>
+        <p className="mt-3 text-xs text-slate-400">{homebuyerClass.register ? "Register on Eventbrite and your Zoom link is sent to you." : "Tap to text Devin and he'll save your seat and send your Zoom link."}</p>
         <a href="/class" className="mt-2 inline-block text-sm font-semibold text-gold-500 hover:underline">Full agenda &amp; details →</a>
       </div>
     ))}

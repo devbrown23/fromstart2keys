@@ -342,6 +342,24 @@
         ],
         eventId: "2004753905899",
       },
+      {
+        title: "January Homebuyer Class",
+        classNumber: "75494",
+        nights: [
+          { start: "2027-01-05T17:30:00-08:00", end: "2027-01-05T20:00:00-08:00" },
+          { start: "2027-01-06T17:30:00-08:00", end: "2027-01-06T20:00:00-08:00" },
+        ],
+        eventId: "", // add the Eventbrite event ID when it's live; until then Register texts Devin
+      },
+      {
+        title: "January Homebuyer Class",
+        classNumber: "75496",
+        nights: [
+          { start: "2027-01-19T17:30:00-08:00", end: "2027-01-19T20:00:00-08:00" },
+          { start: "2027-01-20T17:30:00-08:00", end: "2027-01-20T20:00:00-08:00" },
+        ],
+        eventId: "",
+      },
     ];
 
     // Hosts. Add a photo path (e.g. "/images/devin.jpg") to replace the initials.
@@ -354,7 +372,9 @@
 
     const TZ = "America/Los_Angeles";
     const fmtDay = (d, o) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...o }).format(d);
-    const link = (c) => `https://www.eventbrite.com/e/${c.eventId}?aff=fs2kclass`;
+    const link = (c) => c.eventId
+      ? `https://www.eventbrite.com/e/${c.eventId}?aff=fs2kclass`
+      : `sms:+18036581509?&body=${encodeURIComponent(`Hi Devin! Save me a seat in the free homebuyer class on ${describe(c).dates}${c.classNumber ? ` (Class #${c.classNumber})` : ""}. My name and email: `)}`;
     function describe(c) {
       const a = new Date(c.nights[0].start), b = new Date(c.nights[c.nights.length - 1].start);
       const sameMonth = fmtDay(a, { month: "long" }) === fmtDay(b, { month: "long" });
@@ -374,9 +394,13 @@
     if (next) {
       const d = describe(next);
       document.getElementById("next-title").textContent = next.title;
-      document.getElementById("next-when").textContent = `${d.days} · ${d.dates} · ${d.time} · Zoom`;
+      document.getElementById("next-when").textContent = `${d.days} · ${d.dates} · ${d.time} · Zoom${next.classNumber ? ` · Class #${next.classNumber}` : ""}`;
       document.getElementById("next-register").href = link(next);
       document.getElementById("register-direct").href = link(next);
+      if (!next.eventId) {
+        document.getElementById("next-register").textContent = "Text Devin to save my seat";
+        document.getElementById("register-direct").textContent = "Text to reserve";
+      }
       document.querySelectorAll("[data-night]").forEach((el) => {
         const n = next.nights[+el.dataset.night];
         if (n) el.textContent = fmtDay(new Date(n.start), { weekday: "long", month: "long", day: "numeric" }) + " · 5:30–8:00 PM PT";
@@ -421,7 +445,7 @@
     // Eventbrite checkout embedded for the next class
     window.addEventListener("load", () => {
       const box = document.getElementById("eventbrite-widget");
-      if (!next || !window.EBWidgets) {
+      if (!next || !next.eventId || !window.EBWidgets) {
         box.style.minHeight = "0"; box.style.background = "transparent";
         return;
       }
