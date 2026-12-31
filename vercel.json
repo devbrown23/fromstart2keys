@@ -169,6 +169,14 @@
       "destination": "/signature.html"
     },
     {
+      "source": "/2027",
+      "destination": "/newyear.html"
+    },
+    {
+      "source": "/newyear",
+      "destination": "/newyear.html"
+    },
+    {
       "source": "/review",
       "destination": "/review.html"
     },

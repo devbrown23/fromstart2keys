@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your 2027 Home Plan · Free through January 15 · From Start 2 Keys</title>
+<meta name="description" content="A free 20-minute plan for buying, selling or knowing what your home is worth in 2027. Claim yours by January 15.">
+<meta property="og:title" content="Your 2027 Home Plan, free through January 15">
+<meta property="og:description" content="20 minutes with Devin Brown: your budget, your options and your next step.">
+<meta property="og:url" content="https://www.fromstart2keys.com/2027">
+<meta property="og:image" content="https://www.fromstart2keys.com/images/og-fs2k.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/app/favicon-32.png">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Figtree:wght@400;500;600;700&display=swap">
+<!--
+  New Year's campaign page (fromstart2keys.com/2027).
+  The timer counts down to midnight on New Year's, then to DEADLINE. After DEADLINE the offer closes by itself
+  and the form becomes a normal "talk to Devin" form, so the deadline on this page is always true.
+  Links: ?g=buy, ?g=past or ?g=sell picks the matching choice; ?s=text or ?s=email shows where the person came from.
+-->
+<style>
+:root{
+  --bg:#000; --panel:#0f0f0f; --fg:#ece8df; --white:#f6f1e7; --muted:#a39f95; --line:rgba(212,175,106,.22);
+  --accent:#d4af6a; --accent-fg:#0a0a0a; --field:#1a1a1a; --bad:#ff8d8d;
+  --display:"Bodoni Moda",Didot,Georgia,serif;
+  --ui:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--ui);-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0) max(20px,env(safe-area-inset-right,0)) env(safe-area-inset-bottom,0) max(20px,env(safe-area-inset-left,0))}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 0 48px}
+.brand{font:400 22px/1 var(--display);color:var(--white);text-decoration:none;letter-spacing:.02em}
+.brand i{color:var(--accent)}
+.main{display:grid;gap:40px;padding-top:40px}
+h1{font:400 clamp(38px,8vw,64px)/1.05 var(--display);color:var(--white);margin:0 0 18px;text-wrap:balance}
+h1 i{color:var(--accent)}
+.lead{font-size:18px;max-width:34em;margin:0}
+.timer{margin:32px 0;padding:22px 0;border-block:1px solid var(--line)}
+.timer p{margin:0 0 10px;color:var(--accent);font-weight:600}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:440px}
+.clock b{display:block;font:400 clamp(38px,11vw,60px)/1 var(--display);color:var(--white);font-variant-numeric:tabular-nums}
+.clock span{font-size:13px;color:var(--muted)}
+.gets{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.gets li{padding-left:26px;position:relative}
+.gets li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;align-self:start}
+h2{font:400 28px/1.2 var(--display);color:var(--white);margin:0 0 16px}
+form{display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend,label{font-size:14px;font-weight:600;padding:0}
+legend{margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:center;background:var(--field);border:1px solid transparent;border-radius:12px;padding:11px 14px;font-size:16px;font-weight:500;cursor:pointer}
+.opt:has(:checked){border-color:var(--accent)}
+.opt input,.check input{accent-color:var(--accent);width:18px;height:18px;flex:none;margin:0}
+.opt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.f{display:grid;gap:5px;min-width:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=text],input[type=tel],input[type=email],select{font:inherit;font-weight:400;font-size:16px;color:var(--fg);background:var(--field);border:1px solid #333;border-radius:12px;padding:12px;width:100%}
+input:focus,select:focus{border-color:var(--accent);outline:none}
+.check{display:flex;gap:10px;font-weight:400;font-size:13px;line-height:1.45;color:var(--muted)}
+.btn{border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:700 17px/1.2 var(--ui);padding:16px 22px;cursor:pointer;text-decoration:none;text-align:center;display:block}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.btn:disabled{opacity:.55}
+.msg{margin:0;font-size:14px}.msg:empty{display:none}.msg.bad{color:var(--bad)}
+.hp{position:absolute;left:-9999px}
+.class{margin-top:32px;color:var(--muted);max-width:34em}
+.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(min-width:860px){.main{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px;padding-top:64px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">From Start <i>2</i> Keys</a>
+  <main class="main">
+    <div>
+      <h1>Your <i>2027</i> home plan</h1>
+      <p class="lead" id="lead">New year, new address? Give me 20 minutes and you'll leave with a real plan. It's free, and you can claim one through January 15.</p>
+      <div class="timer" id="timer">
+        <p id="timerLabel">2027 starts in</p>
+        <div class="clock" role="timer" aria-labelledby="timerLabel">
+          <div><b id="d">0</b><span>days</span></div><div><b id="h">00</b><span>hours</span></div>
+          <div><b id="m">00</b><span>minutes</span></div><div><b id="s">00</b><span>seconds</span></div>
+        </div>
+      </div>
+      <ul class="gets">
+        <li><strong>Buying:</strong> what you can comfortably spend, down payment help to ask about, and homes that fit.</li>
+        <li><strong>Selling:</strong> what your home could sell for now and what's worth fixing first.</li>
+        <li><strong>Staying put:</strong> an updated value for your home and what that could mean for you.</li>
+      </ul>
+      <p class="class" id="classLine" hidden></p>
+    </div>
+    <section class="panel">
+      <form id="form" novalidate>
+        <h2 id="formTitle">Claim your free plan</h2>
+        <fieldset><legend>What's 2027 about for you?</legend>
+          <label class="opt"><input type="radio" name="goal" value="Buying a home" data-g="buy" checked> Buying a home</label>
+          <label class="opt"><input type="radio" name="goal" value="Selling a home" data-g="sell"> Selling my home</label>
+          <label class="opt"><input type="radio" name="goal" value="Home value update" data-g="past"> Knowing what my home is worth</label>
+        </fieldset>
+        <div class="g2">
+          <label class="f">First name<input type="text" name="firstName" autocomplete="given-name"></label>
+          <label class="f">Last name<input type="text" name="lastName" autocomplete="family-name"></label>
+        </div>
+        <label class="f">Phone<input type="tel" name="phone" autocomplete="tel"></label>
+        <label class="f">Email<input type="email" name="email" autocomplete="email"></label>
+        <label class="f" id="addrRow" hidden>Home address<input type="text" name="address" autocomplete="street-address"></label>
+        <label class="f" id="whenRow">When would you like to move?
+          <select name="timeline"><option>As soon as I can</option><option>In 1 to 3 months</option><option>In 3 to 6 months</option><option>Later in 2027</option><option>Just looking</option></select></label>
+        <label class="hp" aria-hidden="true">Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" name="smsOptIn"><span>Okay to text me about my plan. Message and data rates may apply. Reply STOP anytime.</span></label>
+        <button class="btn" id="send">Claim my plan</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+      <div id="done" hidden>
+        <h2>You're in, <span id="who"></span>.</h2>
+        <p>Pick a time now and we'll build your plan together. If none of these work, I'll reach out to you.</p>
+        <a class="btn" href="https://calendly.com/devbrownrealtor/30min" target="_blank" rel="noopener">Pick a time</a>
+      </div>
+    </section>
+  </main>
+  <p class="foot">Devin Brown, Real Estate Agent · Unique Lifestyle Realty · Call or text <a href="tel:+18036581509">(803) 658-1509</a><br>Not a loan offer or an appraisal. Equal Housing Opportunity.</p>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const MIDNIGHT = new Date("2027-01-01T00:00:00-08:00").getTime();
+const DEADLINE = new Date("2027-01-16T00:00:00-08:00").getTime(); // the end of January 15, Pacific time
+// Free homebuyer classes this month (same dates as /class)
+const CLASSES = [
+  { end: "2027-01-06T20:00:00-08:00", text: "January 5 and 6" },
+  { end: "2027-01-20T20:00:00-08:00", text: "January 19 and 20" },
+];
+const q = new URLSearchParams(location.search);
+const from = ["text", "email", "ig"].includes(q.get("s")) ? q.get("s") : "link";
+
+let phase = "";
+function tick() {
+  const now = Date.now();
+  const p = now < MIDNIGHT ? "eve" : now < DEADLINE ? "open" : "closed";
+  if (p !== phase) {
+    phase = p;
+    $("timer").hidden = p === "closed";
+    $("timerLabel").textContent = p === "eve" ? "2027 starts in" : "Free plans close in";
+    if (p === "closed") {
+      $("lead").textContent = "The New Year offer closed on January 15. You can still tell me what you're planning and I'll help you find the next step.";
+      $("formTitle").textContent = "Talk to Devin";
+      $("send").textContent = "Send to Devin";
+    }
+  }
+  const left = Math.max(0, Math.floor(((p === "eve" ? MIDNIGHT : DEADLINE) - now) / 1000));
+  const two = (n) => String(n).padStart(2, "0");
+  $("d").textContent = Math.floor(left / 86400);
+  $("h").textContent = two(Math.floor(left / 3600) % 24);
+  $("m").textContent = two(Math.floor(left / 60) % 60);
+  $("s").textContent = two(left % 60);
+}
+tick(); setInterval(tick, 1000);
+
+const cls = CLASSES.find((c) => new Date(c.end) > Date.now());
+if (cls) {
+  $("classLine").innerHTML = `Rather start with a class? The next free online homebuyer class is ${cls.text}, 5:30 to 8 pm. <a href="/class">Save a seat</a>`;
+  $("classLine").hidden = false;
+}
+
+function syncGoal() {
+  const g = document.querySelector("[name=goal]:checked").dataset.g;
+  $("addrRow").hidden = g === "buy";
+  $("whenRow").hidden = g === "past";
+}
+const pre = document.querySelector(`[data-g="${["buy", "sell", "past"].includes(q.get("g")) ? q.get("g") : "buy"}"]`);
+pre.checked = true; syncGoal();
+document.querySelectorAll("[name=goal]").forEach((r) => r.addEventListener("change", syncGoal));
+
+const say = (t, bad) => { $("msg").textContent = t; $("msg").className = "msg" + (bad ? " bad" : ""); };
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData($("form")));
+  const g = document.querySelector("[name=goal]:checked").dataset.g;
+  if (!f.firstName.trim()) return say("Please add your first name.", true);
+  if (!f.phone.trim() && !f.email.trim()) return say("Please add a phone number or email so I can reach you.", true);
+  const timeline = g === "past" ? "" : f.timeline;
+  const address = g === "buy" ? "" : f.address.trim();
+  $("send").disabled = true; say("Sending…");
+  try {
+    const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      type: "Registration", firstName: f.firstName, lastName: f.lastName, phone: f.phone, email: f.email, company: f.company,
+      smsOptIn: !!f.smsOptIn, timeline, address,
+      message: [`2027 Home Plan: ${f.goal}.`, timeline && `Timeline: ${timeline}.`, address && `Address: ${address}.`, `Okay to text: ${f.smsOptIn ? "yes" : "no"}.`].filter(Boolean).join("\n"),
+      pageUrl: location.href,
+      utm: { source: from, medium: "new_year", campaign: "2027_home_plan" },
+      extraTags: ["2027 Home Plan", `Interest: ${f.goal}`],
+    }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) throw new Error(d.error || "That didn't send.");
+    $("who").textContent = f.firstName.trim(); $("form").hidden = true; $("done").hidden = false;
+  } catch (err) {
+    say(`${err.message || "That didn't send."} You can also call or text (803) 658-1509.`, true);
+    $("send").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
