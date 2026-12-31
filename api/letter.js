@@ -289,7 +289,12 @@ export default async function handler(req, res) {
         phone: String(body.phone || '').trim().slice(0, 30), src: source(body.src), at: new Date().toISOString(),
       };
       const isNew = await redis(c, ['HSETNX', SUBS_KEY, email, JSON.stringify(sub)]);
-      if (isNew) await toFub(sub);
+      if (isNew) {
+        // Same list as the website forms, so /api/leads hands new readers to the Command Center too.
+        const lead = { firstName: sub.firstName, lastName: sub.lastName, email: sub.email, phone: sub.phone || '', message: `Signed up for ${NAME} (from ${sub.src}).`, tags: ['FS2K Website', 'Keys Letter'], at: new Date().toISOString() };
+        await redis(c, ['LPUSH', 'leads:log', JSON.stringify(lead)]).then(() => redis(c, ['LTRIM', 'leads:log', 0, 999])).catch((e) => console.error('letter lead log', e));
+        await toFub(sub);
+      }
       return res.status(200).json({ ok: true });
     }
 

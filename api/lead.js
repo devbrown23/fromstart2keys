@@ -173,7 +173,7 @@ export default async function handler(req, res) {
         subject: `🔥 New lead: ${name}${sanji?.heat ? ` (${sanji.heat})` : ''} · ${leadSource}`,
         text: `${name}\n${lead.phone ? `Phone: ${lead.phone}\n` : ''}${lead.email ? `Email: ${lead.email}\n` : ''}\n${message}\n\n` +
           (sanji ? `SANJI'S DRAFT TEXT (copy, tweak, send):\n${sanji.text}\n\nDRAFT EMAIL: ${sanji.subject || ''}\n${sanji.emailBody || ''}\n\nAlso waiting in Command Center → Crew.\n\n` : '') +
-          (fubOk ? 'In Follow Up Boss.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`),
+          (fubOk ? 'In Follow Up Boss.' : !apiKey && saved ? 'Saved. It shows up in your Command Center.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`),
       }).catch((e) => console.error('lead alert error', e));
     }
 
@@ -184,7 +184,7 @@ export default async function handler(req, res) {
         to && sendEmail({
           to: [to], reply_to: lead.email || undefined,
           subject: `🏠 New ${full ? 'FULL' : 'quick'} CMA: ${lead.address}${lead.city ? `, ${lead.city}` : ''} (${lead.timeline || 'no timeline'})`,
-          text: `${name}\n${lead.phone ? `Phone: ${lead.phone}\n` : ''}${lead.email ? `Email: ${lead.email}\n` : ''}\n${message}\n\n${sanji ? `SANJI'S DRAFT TEXT:\n${sanji.text}\n\n` : ''}${fubOk ? 'In Follow Up Boss as a Seller Inquiry.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`}`,
+          text: `${name}\n${lead.phone ? `Phone: ${lead.phone}\n` : ''}${lead.email ? `Email: ${lead.email}\n` : ''}\n${message}\n\n${sanji ? `SANJI'S DRAFT TEXT:\n${sanji.text}\n\n` : ''}${fubOk ? 'In Follow Up Boss as a Seller Inquiry.' : !apiKey && saved ? 'Saved. It shows up in your Command Center.' : `NOT in Follow Up Boss (${fubError}). Add them by hand.`}`,
         }),
         lead.email && sendEmail({
           to: [lead.email], reply_to: to || undefined,

@@ -9,6 +9,10 @@
       "destination": "/tools/market-pulse.html"
     },
     {
+      "source": "/api/leads",
+      "destination": "/api/spar?tool=leads"
+    },
+    {
       "source": "/api/reel",
       "destination": "/api/spar?tool=reel"
     },
